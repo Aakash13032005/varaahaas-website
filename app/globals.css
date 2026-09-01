@@ -2624,3 +2624,36 @@ body {
     flex-direction: column;
   }
 }
+/* Booking success result shown below submit button */
+
+.booking-success-below {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.booking-success-below .success-message {
+  margin: 0;
+}
+
+.booking-success-below .customer-status-link-card {
+  margin-top: 0;
+}
+
+.customer-status-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.customer-status-copy strong {
+  font-size: 1.05rem;
+}
+
+.customer-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
