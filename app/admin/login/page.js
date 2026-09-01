@@ -4,6 +4,7 @@ import Header from "../../../components/Header";
 import Footer from "../../../components/Footer";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { LockKeyhole, Loader2 } from "lucide-react";
 import { supabase } from "../../../lib/supabaseClient";
 
@@ -16,7 +17,17 @@ export default function AdminLoginPage() {
     async function checkSession() {
       const { data } = await supabase.auth.getSession();
       if (data.session) {
-        router.replace("/admin");
+        const { data: member } = await supabase
+          .from("admin_members")
+          .select("role,active")
+          .eq("user_id", data.session.user.id)
+          .maybeSingle();
+
+        if (member?.active) {
+          router.replace("/admin");
+        } else {
+          await supabase.auth.signOut();
+        }
       }
     }
     checkSession();
@@ -40,6 +51,21 @@ export default function AdminLoginPage() {
 
     if (error) {
       setErrorMessage("Incorrect email or password.");
+      return;
+    }
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    const userId = sessionData?.session?.user?.id;
+
+    const { data: member, error: memberError } = await supabase
+      .from("admin_members")
+      .select("role,active")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (memberError || !member || !member.active) {
+      await supabase.auth.signOut();
+      setErrorMessage("This account is not approved as a Varaahaas admin.");
       return;
     }
 
@@ -97,6 +123,12 @@ export default function AdminLoginPage() {
                     placeholder="Enter password"
                     autoComplete="current-password"
                   />
+                </div>
+
+                <div className="login-helper-row">
+                  <Link href="/admin/forgot-password">
+                    Forgot password?
+                  </Link>
                 </div>
 
                 <button

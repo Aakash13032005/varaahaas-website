@@ -19,6 +19,7 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
+  const [adminRole, setAdminRole] = useState("");
   const [hours, setHours] = useState([]);
   const [blockedDates, setBlockedDates] = useState([]);
   const [blockDate, setBlockDate] = useState("");
@@ -62,7 +63,20 @@ export default function AdminPage() {
         router.replace("/admin/login");
         return;
       }
+      const { data: member, error: memberError } = await supabase
+        .from("admin_members")
+        .select("role,active")
+        .eq("user_id", data.session.user.id)
+        .maybeSingle();
+
+      if (memberError || !member || !member.active) {
+        await supabase.auth.signOut();
+        router.replace("/admin/login?error=not-approved");
+        return;
+      }
+
       setAdminEmail(data.session.user.email || "");
+      setAdminRole(member.role);
       await Promise.all([loadBookings(), loadAvailability()]);
     }
     initialise();
@@ -72,6 +86,19 @@ export default function AdminPage() {
     });
     return () => subscription.unsubscribe();
   }, [router, loadBookings, loadAvailability]);
+
+  async function logAdminAction(action, targetType, targetId, details = {}) {
+    const { error } = await supabase.rpc("log_admin_action", {
+      p_action: action,
+      p_target_type: targetType || null,
+      p_target_id: targetId ? String(targetId) : null,
+      p_details: details
+    });
+
+    if (error) {
+      console.warn("Audit log failed:", error.message);
+    }
+  }
 
   async function updateStatus(id, status) {
     setMessage("");
@@ -85,6 +112,13 @@ export default function AdminPage() {
       setMessage("Could not update this booking.");
       return;
     }
+    await logAdminAction(
+      status === "Accepted" ? "booking_accepted" : "booking_rejected",
+      "booking",
+      id,
+      { status }
+    );
+
     await loadBookings();
   }
 
@@ -121,6 +155,13 @@ export default function AdminPage() {
       setMessage(error.message || "Could not suggest the new slot.");
       return;
     }
+    await logAdminAction(
+      "booking_rescheduled",
+      "booking",
+      id,
+      { suggested_date: values.date, suggested_time: values.time }
+    );
+
     setReschedule((old) => ({ ...old, [id]: { date: "", time: "" } }));
     setRescheduleSlots((old) => ({ ...old, [id]: { loading: false, slots: [] } }));
     await loadBookings();
@@ -134,12 +175,26 @@ export default function AdminPage() {
       setMessage("Could not delete this booking.");
       return;
     }
+    await logAdminAction(
+      "booking_deleted",
+      "booking",
+      id
+    );
+
     await loadBookings();
   }
 
   async function toggleDay(day) {
     const { error } = await supabase.from("business_hours").update({ is_open: !day.is_open }).eq("day_of_week", day.day_of_week);
     if (error) return setMessage(error.message);
+
+    await logAdminAction(
+      day.is_open ? "business_day_closed" : "business_day_opened",
+      "business_hours",
+      day.day_of_week,
+      { day_of_week: day.day_of_week, is_open: !day.is_open }
+    );
+
     await loadAvailability();
   }
 
@@ -151,6 +206,19 @@ export default function AdminPage() {
       slot_minutes: Number(next.slot_minutes)
     }).eq("day_of_week", day.day_of_week);
     if (error) return setMessage(error.message);
+
+    await logAdminAction(
+      "business_hours_updated",
+      "business_hours",
+      day.day_of_week,
+      {
+        day_of_week: day.day_of_week,
+        open_time: next.open_time,
+        close_time: next.close_time,
+        slot_minutes: Number(next.slot_minutes)
+      }
+    );
+
     await loadAvailability();
   }
 
@@ -162,6 +230,13 @@ export default function AdminPage() {
       setMessage(error.code === "23505" ? "That date is already blocked." : error.message);
       return;
     }
+    await logAdminAction(
+      "date_blocked",
+      "blocked_date",
+      blockDate,
+      { reason: blockReason.trim() || null }
+    );
+
     setBlockDate("");
     setBlockReason("");
     await loadAvailability();
@@ -209,8 +284,14 @@ export default function AdminPage() {
               <h1>Bookings & availability</h1>
               <p>Manage appointments, working hours and blocked dates.</p>
             </div>
-            <div className="admin-account">
-              <span>{adminEmail}</span>
+            <div className="admin-account step9-admin-account">
+              <span>{adminEmail} {adminRole ? `• ${adminRole}` : ""}</span>
+              {adminRole === "owner" && (
+                <>
+                  <button className="btn btn-secondary" onClick={() => router.push("/admin/team")}>Manage Team</button>
+                  <button className="btn btn-secondary" onClick={() => router.push("/admin/audit")}>Audit Log</button>
+                </>
+              )}
               <button className="btn btn-secondary" onClick={logout}><LogOut size={16} /> Logout</button>
             </div>
           </div>
