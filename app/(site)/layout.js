@@ -14,14 +14,14 @@ const poppins = Poppins({
 
 export const metadata = {
   title: {
-    default: "Varaahaas Beauty Salon & Training Institute",
-    template: "%s | Varaahaas"
+    default: "Varaahaas Beauty Salon",
+    template: "%s | Varaahaas Beauty Salon"
   },
   description:
-    "Varaahaas Beauty Salon & Training Institute — salon services, beauty care, professional training and online appointment booking in Porur, Chennai.",
-  applicationName: "Varaahaas",
+    "Varaahaas Beauty Salon — salon services, beauty care, professional training and online appointment booking in Porur, Chennai.",
+  applicationName: "Varaahaas Beauty Salon",
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://varaahaas.vercel.app"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://varaahaas-website.vercel.app"
   )
 };
 

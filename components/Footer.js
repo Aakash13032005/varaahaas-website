@@ -9,7 +9,7 @@ export default function Footer() {
           <div className="footer-logo-wrap">
             <Image
               src="/varaahaas-logo.png"
-              alt="Varaahaas Beauty Salon & Training Institute"
+              alt="Varaahaas Beauty Salon"
               width={300}
               height={150}
               className="footer-logo"
@@ -30,7 +30,7 @@ export default function Footer() {
           <p>No.44, Anna Salai, Lakshmi Nagar, Porur, Chennai, Tamil Nadu 600116</p>
         </div>
       </div>
-      <div className="footer-bottom">© 2026 Varaahaas. All rights reserved.</div>
+      <div className="footer-bottom">© 2026 Varaahaas Beauty Salon. All rights reserved.</div>
     </footer>
   );
 }

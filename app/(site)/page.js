@@ -174,7 +174,7 @@ export default function HomePage() {
               <div className="section-kicker neon-kicker">ABOUT VARAAHAAS</div>
               <h2>Beauty care designed around you.</h2>
               <p>
-                Varaahaas Beauty Salon & Training Institute has been serving
+                Varaahaas Beauty Salon has been serving
                 clients in Porur since 2013. We specialize in skin care, hair
                 care, bridal makeup and aesthetic services with recommendations
                 tailored to every client.

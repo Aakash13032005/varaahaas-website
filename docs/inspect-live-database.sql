@@ -1,7 +1,8 @@
--- READ ONLY. Changes nothing. Returns the structure of your database and a few counts.
--- No names, phone numbers or emails are included.
+-- READ ONLY: one SELECT. Returns the structure of your database and a few counts.
+-- It reads no customer names, phone numbers, passwords, notes or service text.
+-- Anything that looks like an email address in a rule or default is hidden.
 -- Supabase -> SQL Editor -> paste all -> Run -> copy the single result cell.
-select jsonb_pretty(jsonb_build_object(
+select regexp_replace(jsonb_pretty(jsonb_build_object(
   'columns', (select jsonb_agg(concat_ws(' ', table_name || '.' || column_name, data_type,
        case when is_nullable = 'NO' then 'not null' end, 'default ' || column_default) order by table_name, ordinal_position)
      from information_schema.columns where table_schema = 'public'),
@@ -19,9 +20,15 @@ select jsonb_pretty(jsonb_build_object(
        and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')),
   'triggers', (select jsonb_agg(pg_get_triggerdef(t.oid)) from pg_trigger t
      join pg_class c on c.oid = t.tgrelid where not t.tgisinternal and c.relnamespace in ('public'::regnamespace, 'auth'::regnamespace)),
+  'views', (select jsonb_agg(viewname order by viewname) from pg_views where schemaname = 'public'),
+  'extensions', (select jsonb_agg(extname || ' ' || extversion order by extname) from pg_extension),
+  'table_grants', (select jsonb_agg(g order by g) from (select table_name || ' | ' || grantee || ' | ' || string_agg(privilege_type, ',' order by privilege_type) as g
+     from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated') group by table_name, grantee) x),
+  -- Only projects that used the Supabase CLI have this history. SQL run by hand in the editor is not recorded.
+  'migrations', case when to_regclass('supabase_migrations.schema_migrations') is null then to_jsonb('no migration history table'::text)
+     else to_jsonb(query_to_xml('select version from supabase_migrations.schema_migrations order by version', false, false, '')::text) end,
   'booking_statuses', (select jsonb_object_agg(status, n) from (select status, count(*) n from public.bookings group by status) s),
-  'booking_services', (select jsonb_object_agg(service, n) from (select service, count(*) n from public.bookings group by service) s),
   'slots_with_more_than_one_live_booking', (select count(*) from (select 1 from public.bookings
      where status not in ('Rejected', 'Cancelled') group by appointment_date, appointment_time having count(*) > 1) d),
   'admins', (select jsonb_agg(x) from (select role, active, count(*) from public.admin_members group by 1, 2) x)
-)) as database_structure;
+)), '[[:alnum:]._%+-]+@[[:alnum:].-]+[.][[:alpha:]]{2,}', '[email hidden]', 'g') as database_structure;

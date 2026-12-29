@@ -2,12 +2,14 @@
 
 Do these in order. Nothing here deletes existing data.
 
-## A. Security fix (independent, do it first)
+## A. Security fix
 
-1. Supabase → SQL Editor: run `supabase/hotfix-booking-insert.sql`. It only removes permissions.
-   The last query must return no rows that allow `anon` to insert.
-2. Merge the branch `hotfix/security` into `main`. Vercel deploys it.
-3. On the live site, make one test booking, then delete it in the admin page.
+- Code (Next.js upgrade, booking form crash): **released to `main` on 2026-12-29**.
+  Previous live version is tagged `backup/live-2026-12-29`.
+- Database: **still to do.** Run `supabase/hotfix-booking-insert.sql`. It only removes permissions.
+  The last query must return no rows that allow `anon` to insert.
+
+The repository is public: push this branch only after the database fix is applied.
 
 ## B. Before the CRM
 
@@ -26,7 +28,8 @@ Do these in order. Nothing here deletes existing data.
 1. SQL Editor: run `supabase/crm/001` to `005`, one at a time, in order. Each file either applies
    completely or not at all. Stop if one reports an error.
    The currently deployed website and admin page keep working on the upgraded database.
-2. Merge `feature/crm-upgrade` into `main`.
+2. Merge `feature/crm-upgrade` into `main`. This also releases the light-purple public design,
+   which cannot go out earlier: the current admin page depends on the old stylesheet.
 
 ## D. Right after deployment
 

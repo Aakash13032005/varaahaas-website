@@ -243,10 +243,9 @@ export default function BookingPage() {
             </h1>
 
             <p>
-              Only free appointment slots are
-              shown. Once a customer requests a
-              slot, another customer cannot book
-              the same time.
+              Only times that are still free are
+              shown. Your chosen time is held while
+              we review your request.
             </p>
           </div>
         </section>
@@ -312,8 +311,7 @@ export default function BookingPage() {
 
               <div className="contact-box">
                 <strong>
-                  Varaahaas Beauty Salon &
-                  Training Institute
+                  Varaahaas Beauty Salon
                 </strong>
 
                 <span>

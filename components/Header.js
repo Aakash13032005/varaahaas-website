@@ -19,15 +19,15 @@ export default function Header() {
     <header className="site-header dark-header">
       <div className="container nav-wrap">
         <Link href="/" className="brand-logo-link" onClick={() => setOpen(false)}>
-          <span className="logo-neon-halo" aria-hidden="true" />
           <Image
             src="/varaahaas-logo.png"
-            alt="Varaahaas Beauty Salon & Training Institute"
+            alt=""
             width={360}
             height={170}
             priority
             className="site-logo"
           />
+          <span className="brand-title">Varaahaas Beauty Salon</span>
         </Link>
 
         <nav className={`nav-links ${open ? "open" : ""}`}>

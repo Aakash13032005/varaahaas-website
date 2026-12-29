@@ -1,7 +1,7 @@
 export default function sitemap() {
   const baseUrl = (
     process.env.NEXT_PUBLIC_SITE_URL ||
-    "https://varaahaas.vercel.app"
+    "https://varaahaas-website.vercel.app"
   ).replace(/\/+$/, "");
 
   const now = new Date();
