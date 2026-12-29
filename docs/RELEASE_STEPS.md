@@ -8,15 +8,22 @@
 - Code: CRM and light-purple design are live from `main`.
 - Restore point: tag `backup/pre-crm-2026-12-29` (the version before the CRM).
 
+## Done after release
+
+- Supabase sign-in addresses set to the live site, so password reset links open it. Public sign-ups are off
+  (staff logins are created under User Management).
+- Customers from already accepted bookings added with `supabase/crm-backfill-customers.sql`.
+
 ## Still to do by the owner
 
-1. Supabase → Authentication → URL Configuration → Redirect URLs: add
-   `https://varaahaas-website.vercel.app/admin/reset-password` (needed for "Forgot password").
-2. Sign in with the existing password and check the admin panel.
-3. Staff / Employees: add your people. Each one with **Takes appointments** ticked adds one bookable
+1. Sign in with the existing password and check the admin panel.
+2. Test "Forgot password". Supabase's built-in email service only delivers to members of the Supabase
+   organisation; set up custom SMTP if the email does not arrive.
+3. Services: all 47 have the default 30 minutes, and 16 have "onwards" or two prices on the website
+   where the CRM holds the lower one. Confirm both.
+4. Staff / Employees: add your people. Each one with **Takes appointments** ticked adds one bookable
    place per time slot. With none entered, it stays at one booking per slot.
-4. User Management: existing `staff` accounts have **Appointments only** until you tick more.
-5. Services: confirm price and duration for the 47 services marked **Check price**.
+5. User Management: existing `staff` accounts have **Appointments only** until you tick more.
 6. Settings: add the phone number, email and tax details.
 
 ## If something goes wrong
@@ -32,3 +39,4 @@ Needs Docker. Uses a throwaway local database, never the live one.
     sh tests/local/setup.sh          # fresh database before each test file
     node --env-file=.env.local tests/public.e2e.mjs
     node --env-file=.env.local tests/admin.e2e.mjs
+    node --env-file=.env.local tests/actions.e2e.mjs   # with preview.sh running
