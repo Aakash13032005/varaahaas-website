@@ -1,55 +1,34 @@
-# Releasing the CRM upgrade
+# CRM release, 2026-12-29
 
-Do these in order. Nothing here deletes existing data.
+## Released
 
-## A. Security fix
+- Database: the direct booking insert hole is closed (`supabase/hotfix-booking-insert.sql`), and
+  `supabase/crm/001` to `005` are applied. Do not run them again.
+- Vercel: `SUPABASE_SERVICE_ROLE_KEY` added for Production only. Preview deployments do not have it.
+- Code: CRM and light-purple design are live from `main`.
+- Restore point: tag `backup/pre-crm-2026-12-29` (the version before the CRM).
 
-- Code (Next.js upgrade, booking form crash): **released to `main` on 2026-12-29**.
-  Previous live version is tagged `backup/live-2026-12-29`.
-- Database: **still to do.** Run `supabase/hotfix-booking-insert.sql`. It only removes permissions.
-  The last query must return no rows that allow `anon` to insert.
+## Still to do by the owner
 
-The repository is public: push this branch only after the database fix is applied.
-
-## B. Before the CRM
-
-1. Run `docs/inspect-live-database.sql` in the SQL Editor and keep the output. The CRM SQL was written
-   from the SQL files in this repository; compare it with the live database before going further.
-2. Take a database backup (Supabase → Database → Backups, or `pg_dump`).
-3. Vercel → Settings → Environment Variables: add `SUPABASE_SERVICE_ROLE_KEY` (Production and Preview).
-   Never give it a name starting with `NEXT_PUBLIC_`.
-4. Check which database Vercel **Preview** deployments use. If it is the live one, anything done in a
-   preview changes live data.
-5. Supabase → Authentication → URL Configuration: add `https://YOUR-DOMAIN/admin/reset-password`
-   to the redirect URLs.
-
-## C. Database, then code
-
-1. SQL Editor: run `supabase/crm/001` to `005`, one at a time, in order. Each file either applies
-   completely or not at all. Stop if one reports an error.
-   The currently deployed website and admin page keep working on the upgraded database.
-2. Merge `feature/crm-upgrade` into `main`. This also releases the light-purple public design,
-   which cannot go out earlier: the current admin page depends on the old stylesheet.
-
-## D. Right after deployment
-
-- Admins sign in once more, with their existing passwords.
-- Existing `staff` accounts can use **Appointments only** until you tick more permissions under User Management.
-- Services: 47 were copied from the website and are marked **Check price**. Confirm each price and duration.
-- Staff / Employees: add your people. Every employee with **Takes appointments** ticked adds one bookable
-  place per time slot on the website. Untick it for reception or other non-service staff.
-  With no employees entered, it stays at one booking per slot, as today.
-- Settings: add the phone number, email, tax details.
+1. Supabase → Authentication → URL Configuration → Redirect URLs: add
+   `https://varaahaas-website.vercel.app/admin/reset-password` (needed for "Forgot password").
+2. Sign in with the existing password and check the admin panel.
+3. Staff / Employees: add your people. Each one with **Takes appointments** ticked adds one bookable
+   place per time slot. With none entered, it stays at one booking per slot.
+4. User Management: existing `staff` accounts have **Appointments only** until you tick more.
+5. Services: confirm price and duration for the 47 services marked **Check price**.
+6. Settings: add the phone number, email and tax details.
 
 ## If something goes wrong
 
-Redeploy the previous Vercel deployment. The added tables and columns can stay; the old code ignores them.
+In Vercel, redeploy the previous production deployment. The added tables and columns can stay;
+the old code ignores them.
 
 ## Testing locally
 
 Needs Docker. Uses a throwaway local database, never the live one.
 
-    sh tests/local/setup.sh && npm run build && npm start -- -p 3200
+    sh tests/local/preview.sh        # website with demo data on http://localhost:3200
+    sh tests/local/setup.sh          # fresh database before each test file
     node --env-file=.env.local tests/public.e2e.mjs
-    sh tests/local/setup.sh   # fresh database again
     node --env-file=.env.local tests/admin.e2e.mjs
