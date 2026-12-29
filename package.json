@@ -16,5 +16,9 @@
   },
   "overrides": {
     "postcss": "8.5.35"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "supabase": "^3.8.0"
   }
 }
