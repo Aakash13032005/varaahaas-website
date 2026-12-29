@@ -18,7 +18,7 @@
 }
 
 @layer components {
-  .card { @apply border-line rounded-xl border bg-white p-4 shadow-xs sm:p-5; }
+  .card { @apply border-line min-w-0 rounded-xl border bg-white p-4 shadow-xs sm:p-5; }
   .btn { @apply border-line text-navy hover:bg-brand-light/50 inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border bg-white px-4 py-2 text-sm font-medium transition disabled:cursor-wait disabled:opacity-60; }
   .btn-primary { @apply border-brand bg-brand hover:bg-brand-dark text-white; }
   .btn-gold { @apply border-brand bg-brand hover:bg-brand-dark text-white; }
