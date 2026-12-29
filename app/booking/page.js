@@ -113,7 +113,9 @@ export default function BookingPage() {
 
     setLoading(true);
 
-    const form = new FormData(e.currentTarget);
+    // React clears e.currentTarget after an await, so keep the form element now.
+    const formElement = e.currentTarget;
+    const form = new FormData(formElement);
 
     const name = form.get("name")?.trim();
     const phone = form.get("phone")?.trim();
@@ -195,7 +197,7 @@ export default function BookingPage() {
 
     setSubmitted(true);
 
-    e.currentTarget.reset();
+    formElement.reset();
 
     setSelectedDate("");
     setSelectedTime("");
