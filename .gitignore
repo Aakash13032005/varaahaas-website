@@ -9,3 +9,8 @@ node_modules
 
 # local test output
 test-results
+
+next-env.d.ts
+*.tsbuildinfo
+supabase/.temp/
+supabase/.branches/
