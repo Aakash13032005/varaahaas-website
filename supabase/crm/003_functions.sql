@@ -2,7 +2,8 @@
 begin;
 
 -- ---------- Availability: one booking per free employee ----------
--- Bookings in these states hold their time. Rejected, Cancelled and No Show free it.
+-- Bookings in these states hold their time. Rejected, Cancelled, No Show and
+-- Reschedule Declined (set by the live customer_respond_to_suggested_slot) free it.
 create function public.main_branch() returns uuid
 language sql stable security definer set search_path = '' as $$
   select id from public.branches where is_active order by created_at limit 1
@@ -31,7 +32,7 @@ returns boolean language sql stable security definer set search_path = '' as $$
       (b.appointment_date, b.appointment_time),
       (case when b.status = 'New Slot Suggested' then b.suggested_date end, b.suggested_time)
     ) as x(d, t)
-    where x.d = p_date and b.status not in ('Rejected', 'Cancelled', 'No Show')
+    where x.d = p_date and b.status not in ('Rejected', 'Cancelled', 'No Show', 'Reschedule Declined')
       and b.id is distinct from p_exclude
       and coalesce(b.branch_id, public.main_branch()) = p_branch
   ),
@@ -50,7 +51,7 @@ returns boolean language sql stable security definer set search_path = '' as $$
       (case when b.status = 'New Slot Suggested' then b.suggested_date end, b.suggested_time)
     ) as x(d, t)
     where b.employee_id = p_employee and b.id is distinct from p_exclude
-      and b.status not in ('Rejected', 'Cancelled', 'No Show')
+      and b.status not in ('Rejected', 'Cancelled', 'No Show', 'Reschedule Declined')
       and x.d = p_date
       and x.d + x.t < p_date + p_time + make_interval(mins => p_minutes)
       and x.d + x.t + make_interval(mins => coalesce(b.duration_minutes, public.slot_length(x.d))) > p_date + p_time
@@ -61,7 +62,7 @@ $$;
 create function public.check_booking() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
-  live boolean := new.status not in ('Rejected', 'Cancelled', 'No Show');
+  live boolean := new.status not in ('Rejected', 'Cancelled', 'No Show', 'Reschedule Declined');
   revived boolean;
   moved boolean;
   suggested boolean;
@@ -69,7 +70,7 @@ declare
   d date; t time;
 begin
   if not live then return new; end if;
-  revived := tg_op = 'UPDATE' and old.status in ('Rejected', 'Cancelled', 'No Show');
+  revived := tg_op = 'UPDATE' and old.status in ('Rejected', 'Cancelled', 'No Show', 'Reschedule Declined');
   moved := tg_op = 'INSERT' or revived
     or (new.appointment_date, new.appointment_time, new.duration_minutes, new.branch_id)
        is distinct from (old.appointment_date, old.appointment_time, old.duration_minutes, old.branch_id);
@@ -354,7 +355,7 @@ begin
     if not found or v_appt.customer_id is distinct from v_customer.id or not public.can_branch(v_appt.branch_id) then
       raise exception 'That appointment does not belong to this customer';
     end if;
-    if v_appt.status in ('Cancelled', 'No Show', 'Rejected') then raise exception 'A cancelled or missed appointment cannot be billed'; end if;
+    if v_appt.status in ('Cancelled', 'No Show', 'Rejected', 'Reschedule Declined') then raise exception 'A cancelled or missed appointment cannot be billed'; end if;
     if exists (select 1 from public.invoices where appointment_id = v_appt.id and not is_void) then
       raise exception 'This appointment has already been billed';
     end if;
@@ -474,7 +475,7 @@ language sql stable security invoker set search_path = '' as $$
   appt as (select a.appointment_date as day, a.status from public.bookings a)
   select jsonb_build_object(
     'today_sales', (select coalesce(sum(total), 0) from inv, t where billing_date = t.d),
-    'today_appointments', (select count(*) from appt, t where day = t.d and status not in ('Cancelled', 'No Show', 'Rejected')),
+    'today_appointments', (select count(*) from appt, t where day = t.d and status not in ('Cancelled', 'No Show', 'Rejected', 'Reschedule Declined')),
     'total_customers', (select count(*) from public.customers where is_active),
     'new_customers', (select count(*) from public.customers, t where registration_date >= t.m),
     'today_enquiries', (select count(*) from public.enquiries, t where enquiry_date = t.d),

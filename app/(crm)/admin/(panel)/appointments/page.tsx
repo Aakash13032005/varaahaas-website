@@ -12,7 +12,7 @@ const COLORS: Record<AppointmentStatus, string> = {
   Pending: "border-amber-400 bg-amber-50", "New Slot Suggested": "border-accent bg-brand-light",
   Accepted: "border-blue-400 bg-blue-50", "Checked In": "border-brand bg-brand-light", "In Progress": "border-brand bg-brand-light",
   Completed: "border-green-500 bg-green-50", Cancelled: "border-red-300 bg-red-50 line-through opacity-60",
-  Rejected: "border-red-300 bg-red-50 line-through opacity-60", "No Show": "border-red-300 bg-red-50 opacity-60",
+  Rejected: "border-red-300 bg-red-50 line-through opacity-60", "No Show": "border-red-300 bg-red-50 opacity-60", "Reschedule Declined": "border-red-300 bg-red-50 opacity-60",
 };
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const weekday = (iso: string) => (new Date(iso + "T00:00:00Z").getUTCDay() + 6) % 7;

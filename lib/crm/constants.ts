@@ -18,6 +18,7 @@ export type Permission = keyof typeof PERMISSIONS;
 export const APPOINTMENT_STATUS = {
   Pending: "Pending", "New Slot Suggested": "New Slot Suggested", Accepted: "Confirmed", "Checked In": "Checked In",
   "In Progress": "In Progress", Completed: "Completed", Cancelled: "Cancelled", Rejected: "Rejected", "No Show": "No Show",
+  "Reschedule Declined": "Reschedule Declined",
 };
 export type AppointmentStatus = keyof typeof APPOINTMENT_STATUS;
 export const ENQUIRY_STATUS = {

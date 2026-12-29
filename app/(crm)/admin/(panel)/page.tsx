@@ -78,7 +78,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   const [stats, todays, upcoming, recentCustomers, recentBills, pending] = await Promise.all([
     supabase.rpc("dashboard_data"),
-    supabase.from("bookings").select(BOOKING_COLUMNS).eq("appointment_date", today).not("status", "in", "(Cancelled,Rejected)").order("appointment_time").limit(8),
+    supabase.from("bookings").select(BOOKING_COLUMNS).eq("appointment_date", today).not("status", "in", "(Cancelled,Rejected,\"Reschedule Declined\")").order("appointment_time").limit(8),
     supabase.from("bookings").select(BOOKING_COLUMNS).gt("appointment_date", today).in("status", ["Pending", "Accepted", "New Slot Suggested"]).order("appointment_date").order("appointment_time").limit(6),
     supabase.from("customers").select("id, name, phone, registration_date").order("created_at", { ascending: false }).limit(6),
     supabase.from("invoices").select(BILL).eq("is_void", false).order("created_at", { ascending: false }).limit(6),

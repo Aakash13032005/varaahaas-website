@@ -22,6 +22,7 @@ const NEXT: Partial<Record<AppointmentStatus, AppointmentStatus[]>> = {
   "In Progress": ["Completed", "Cancelled"],
   Completed: [],
   Rejected: ["Accepted"],
+  "Reschedule Declined": ["Accepted", "Cancelled"],
   Cancelled: ["Accepted"],
   "No Show": ["Accepted"],
 };
@@ -43,7 +44,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
   const lines = [...a.appointment_services].sort((x, y) => x.position - y.position);
   const total = lines.reduce((s, l) => s + Number(l.price), 0) - Number(a.discount ?? 0);
   const editable = can(me, "appointments");
-  const open = !["Completed", "Cancelled", "Rejected", "No Show"].includes(a.status);
+  const open = !["Completed", "Cancelled", "Rejected", "No Show", "Reschedule Declined"].includes(a.status);
   const employees = await activeEmployees();
 
   return (
